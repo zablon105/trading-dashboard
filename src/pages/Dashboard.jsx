@@ -36,6 +36,8 @@ const Dashboard = () => {
     return () => clearInterval(interval)
 }, [fetchData])
 
+
+
   return (
     <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
 
