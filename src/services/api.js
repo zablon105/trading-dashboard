@@ -15,6 +15,7 @@ export const createTrade = (data) => api.post('/api/trades/', data)
 export const updateTrade = (id, data) => api.put(`/api/trades/${id}/`, data)
 export const deleteTrade = (id) => api.delete(`/api/trades/${id}/`)
 export const getTradeSummary = () => api.get('/api/trades/summary/')
+export const getTradeAnalytics = () => api.get('/api/trades/analytics/')
 export const closeTrade = (id, data) => api.post(`/api/trades/${id}/close/`, data)
 
 export default api
