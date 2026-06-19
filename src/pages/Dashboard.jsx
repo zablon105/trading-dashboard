@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getTrades, getTradeSummary, getTradeAnalytics } from '../services/api'
+import { getTrades, getTradeSummary, getTradeAnalytics, getAccountSnapshot } from '../services/api'
 import MetricsBar from '../components/MetricsBar'
 import EquityCurve from '../components/EquityCurve'
 import ProfitBySymbol from '../components/ProfitBySymbol'
 import WinRateDonut from '../components/WinRateDonut'
 import TradesTable from '../components/TradesTable'
+import BalanceCard from '../components/BalanceCard'
 import { RefreshCw, Activity } from 'lucide-react'
 import { colors, fonts } from '../theme'
 
@@ -19,24 +20,29 @@ const emptyAnalytics = {
   max_drawdown: 0, total_wins: 0, total_losses: 0,
 }
 
+const emptyAccount = { balance: 0, equity: 0, environment: 'demo' }
+
 const Dashboard = () => {
   const [trades, setTrades] = useState([])
   const [summary, setSummary] = useState(emptySummary)
   const [analytics, setAnalytics] = useState(emptyAnalytics)
+  const [account, setAccount] = useState(emptyAccount)
   const [loading, setLoading] = useState(true)
   const [lastUpdated, setLastUpdated] = useState(null)
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true)
-      const [tradesRes, summaryRes, analyticsRes] = await Promise.all([
+      const [tradesRes, summaryRes, analyticsRes, accountRes] = await Promise.all([
         getTrades(),
         getTradeSummary(),
         getTradeAnalytics(),
+        getAccountSnapshot(),
       ])
       setTrades(tradesRes.data)
       setSummary(summaryRes.data)
       setAnalytics(analyticsRes.data)
+      setAccount(accountRes.data)
       setLastUpdated(new Date().toLocaleTimeString())
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -72,6 +78,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <BalanceCard account={account} />
             {lastUpdated && (
               <span style={{ fontSize: '11px', color: colors.textMuted, fontFamily: fonts.mono }}>
                 {lastUpdated}
